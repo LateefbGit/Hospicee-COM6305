@@ -1,0 +1,26 @@
+package com.hospice.app.security
+
+import com.hospice.app.data.entities.RoleName
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+data class Session(val userId: Long, val username: String, val role: RoleName)
+
+/** In-memory session only: nothing about the session is persisted to disk. */
+object SessionManager {
+    private const val TIMEOUT_MS = 10 * 60 * 1000L
+    private val _session = MutableStateFlow<Session?>(null)
+    val session: StateFlow<Session?> = _session
+    private var lastActivity = 0L
+
+    fun start(session: Session) { _session.value = session; touch() }
+    fun touch() { lastActivity = System.currentTimeMillis() }
+    fun end() { _session.value = null }
+
+    /** Ends the session when idle for too long; returns true if still valid. */
+    fun validate(): Boolean {
+        if (_session.value == null) return false
+        if (System.currentTimeMillis() - lastActivity > TIMEOUT_MS) { end(); return false }
+        return true
+    }
+}
