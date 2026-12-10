@@ -1,43 +1,86 @@
 package com.hospice.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.hospice.app.data.repository.AuthRepository
+import androidx.navigation.navArgument
+import com.hospice.app.data.ServiceLocator
 import com.hospice.app.security.SessionManager
 import com.hospice.app.ui.auth.LoginScreen
 import com.hospice.app.ui.dashboard.DashboardScreen
+import com.hospice.app.ui.patients.PatientFormScreen
+import com.hospice.app.ui.patients.PatientListScreen
+import com.hospice.app.ui.patients.PatientProfileScreen
+import com.hospice.app.ui.staff.StaffFormScreen
+import com.hospice.app.ui.staff.StaffListScreen
+import kotlinx.coroutines.delay
 
 object Routes {
     const val LOGIN = "login"
     const val DASHBOARD = "dashboard"
+    const val PATIENTS = "patients"
+    const val PATIENT = "patient/{id}"
+    const val PATIENT_FORM = "patientForm/{id}"
+    const val STAFF = "staff"
+    const val STAFF_FORM = "staffForm"
+
+    fun patient(id: Long) = "patient/$id"
+    fun patientForm(id: Long) = "patientForm/$id"
 }
 
+private fun NavBackStackEntry.longArg(name: String): Long = arguments?.getLong(name) ?: 0L
+private val idArg = listOf(navArgument("id") { type = NavType.LongType })
+
 @Composable
-fun AppNavigation(auth: AuthRepository) {
+fun AppNavigation() {
     val nav = rememberNavController()
     val session by SessionManager.session.collectAsState()
 
+    // Any route other than login needs a live session: expiry or logout sends the user back to login.
+    LaunchedEffect(session) {
+        if (session == null && nav.currentDestination?.route != Routes.LOGIN) {
+            nav.navigate(Routes.LOGIN) { popUpTo(nav.graph.id) { inclusive = true } }
+        }
+    }
+    // Idle-timeout check even when the user is not touching the screen.
+    LaunchedEffect(Unit) {
+        while (true) { delay(15_000); SessionManager.validate() }
+    }
+
+    val back: () -> Unit = { nav.popBackStack() }
+
     NavHost(navController = nav, startDestination = Routes.LOGIN) {
         composable(Routes.LOGIN) {
-            LoginScreen(auth) {
+            LoginScreen(ServiceLocator.auth) {
                 nav.navigate(Routes.DASHBOARD) { popUpTo(Routes.LOGIN) { inclusive = true } }
             }
         }
         composable(Routes.DASHBOARD) {
-            val s = session
-            if (s == null) {
-                // Session ended or expired: return to login.
-                nav.navigate(Routes.LOGIN) { popUpTo(Routes.DASHBOARD) { inclusive = true } }
-            } else {
-                DashboardScreen(s) {
-                    SessionManager.end()
-                    nav.navigate(Routes.LOGIN) { popUpTo(Routes.DASHBOARD) { inclusive = true } }
-                }
+            session?.let { s ->
+                DashboardScreen(s, onNavigate = { nav.navigate(it) }, onLogout = { SessionManager.end() })
             }
         }
+        composable(Routes.PATIENTS) {
+            session?.let { s ->
+                PatientListScreen(s, onBack = back, onOpen = { nav.navigate(Routes.patient(it)) }, onAdd = { nav.navigate(Routes.patientForm(0)) })
+            }
+        }
+        composable(Routes.PATIENT, arguments = idArg) { entry ->
+            val id = entry.longArg("id")
+            session?.let { s ->
+                PatientProfileScreen(s, id, onBack = back, onEdit = { nav.navigate(Routes.patientForm(id)) })
+            }
+        }
+        composable(Routes.PATIENT_FORM, arguments = idArg) { entry ->
+            PatientFormScreen(entry.longArg("id"), onDone = back, onBack = back)
+        }
+        composable(Routes.STAFF) { StaffListScreen(onBack = back, onAdd = { nav.navigate(Routes.STAFF_FORM) }) }
+        composable(Routes.STAFF_FORM) { StaffFormScreen(onDone = back, onBack = back) }
     }
 }

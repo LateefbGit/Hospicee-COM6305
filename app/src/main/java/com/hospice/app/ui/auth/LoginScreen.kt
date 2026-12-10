@@ -67,6 +67,7 @@ fun LoginScreen(auth: AuthRepository, onLoggedIn: () -> Unit) {
                     when (val r = auth.login(username, password.toCharArray())) {
                         is LoginResult.Success -> { SessionManager.start(r.session); onLoggedIn() }
                         is LoginResult.Locked -> error = "Account temporarily locked. Try again in ${r.secondsLeft / 60 + 1} min."
+                        // Generic message: never reveal whether the username or the password was wrong.
                         LoginResult.InvalidCredentials -> error = "Invalid username or password."
                     }
                     password = ""; busy = false

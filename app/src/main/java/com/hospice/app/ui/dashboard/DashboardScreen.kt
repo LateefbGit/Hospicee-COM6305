@@ -1,12 +1,14 @@
 package com.hospice.app.ui.dashboard
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -14,30 +16,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.hospice.app.navigation.Routes
 import com.hospice.app.security.Permission
 import com.hospice.app.security.Rbac
 import com.hospice.app.security.Session
 
+private data class Module(val title: String, val subtitle: String, val route: String, val permission: Permission)
+
 /** Dashboard tiles are shown only if the signed-in role holds the matching permission. */
 @Composable
-fun DashboardScreen(session: Session, onLogout: () -> Unit) {
+fun DashboardScreen(session: Session, onNavigate: (String) -> Unit, onLogout: () -> Unit) {
     val modules = listOf(
-        "Patients" to Permission.VIEW_PATIENT_DEMOGRAPHICS,
-        "Staff" to Permission.MANAGE_STAFF,
-        "Appointments" to Permission.MANAGE_APPOINTMENTS,
-        "Visits" to Permission.MANAGE_VISITS,
-        "Care records" to Permission.VIEW_CLINICAL_RECORDS
-    ).filter { Rbac.can(session.role, it.second) }
+        Module("Patients", "Register, search and view patients", Routes.PATIENTS, Permission.VIEW_PATIENT_DEMOGRAPHICS),
+        Module("Staff", "Manage staff and accounts", Routes.STAFF, Permission.MANAGE_STAFF)
+    ).filter { Rbac.can(session.role, it.permission) }
 
-    Column(Modifier.fillMaxSize().padding(24.dp)) {
+    Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState())) {
         Text("Dashboard", style = MaterialTheme.typography.headlineMedium)
         Text("Signed in as ${session.username} (${session.role.label})")
         Spacer(Modifier.height(16.dp))
-        modules.forEach { (name, _) ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        modules.forEach { m ->
+            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onNavigate(m.route) }) {
                 Column(Modifier.padding(16.dp)) {
-                    Text(name, style = MaterialTheme.typography.titleMedium)
-                    Text("Coming in a later release", style = MaterialTheme.typography.bodySmall)
+                    Text(m.title, style = MaterialTheme.typography.titleMedium)
+                    Text(m.subtitle, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
