@@ -1,0 +1,33 @@
+# Security Testing
+
+Record actual results while testing. Blank fields mean "not yet run".
+
+| ID | Threat (see threat-analysis.md) | Test | Expected | Actual | Status | Action |
+|---|---|---|---|---|---|---|
+| S01 | T1 | 5 wrong passwords then correct password | Lockout for 5 min; audit entries | | | |
+| S02 | T1 | Create account with weak passwords ("password", "Short1!") | Rejected by policy | | | |
+| S03 | T5 | Enter `' OR 1=1 --` and `Robert'); DROP TABLE patients;--` in login, search and name fields | No SQL effect; names rejected by validation; search returns nothing | | | |
+| S04 | T3/T4 | Receptionist tries clinical routes (no UI path; confirm no tile/button) | No access; `ACCESS_DENIED` audit if a call is attempted | | | |
+| S05 | T3 | Nurse opens patient not on care team | Denied and audited (`CARE_RECORD_ACCESS` / `DENIED`) | | | |
+| S06 | T2 | Pull the DB from an emulator (`adb exec-out run-as com.hospice.app cat databases/hospice.db`) and inspect with sqlite3 | Patient phone / next-of-kin and all clinical text start with `enc1:`; password hashes salted | | | |
+| S07 | T6 | Use the app with `adb logcat` open | No patient data, passwords or tokens in logs | | | |
+| S08 | T7 | Leave app idle; press Recents | Session expires after 10 min; thumbnail blank (FLAG_SECURE); screenshots blocked | | | |
+| S09 | T8 | Perform actions; open audit log as admin | Entries present, no secrets / clinical text | | | |
+| S10 | T9 | Install release APK; decompile with `apkanalyzer`/jadx | No hard-coded keys; code shrunk; signed | | | |
+| S11 | - | Try backup: `adb backup` / cloud backup | No app data extracted | | | |
+| S12 | T11 | Check release build for demo accounts | Only bootstrap admin exists | | | |
+
+## White-box review checklist (code inspection)
+| Area | File(s) | Checked | Finding |
+|---|---|---|---|
+| Authentication logic | `AuthRepository.kt`, `PasswordHasher.kt` | | |
+| Database queries | `*Daos.kt` (all bind parameters) | | |
+| RBAC | `Permissions.kt`, `AccessControl.kt`, repositories | | |
+| Encryption | `CryptoManager.kt`, repositories | | |
+| Input validation | `Validators.kt` | | |
+| Error handling | `mapFailure` in `PatientRepository.kt` | | |
+
+## Design-time observations (from code authoring, to be confirmed by testing)
+- Searching patients uses `LIKE` with user text: `%` and `_` act as wildcards (widens results, no injection). Consider escaping.
+- Changing password is rate-limited through the shared lockout counter; the bootstrap admin password is public in the README for demo purposes and must be changed on first real use.
+- Patient names/IDs/DOB are not encrypted (needed for search); an attacker with the database file can read them. See `security-design.md`.
