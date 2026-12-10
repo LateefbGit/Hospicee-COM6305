@@ -37,4 +37,10 @@ class RbacTest {
         assertFalse(Rbac.can(RoleName.NURSE, Permission.MANAGE_APPOINTMENTS))
         assertFalse(Rbac.can(RoleName.HEALTHCARE_ASSISTANT, Permission.VIEW_APPOINTMENTS))
     }
+    @Test fun careTeamAssignmentIsLimitedToDoctorsAndAdministrators() {
+        assertTrue(Rbac.can(RoleName.DOCTOR, Permission.ASSIGN_CARE_TEAM))
+        assertTrue(Rbac.can(RoleName.ADMINISTRATOR, Permission.ASSIGN_CARE_TEAM))
+        assertFalse(Rbac.can(RoleName.NURSE, Permission.ASSIGN_CARE_TEAM))
+        assertFalse(Rbac.can(RoleName.RECEPTIONIST, Permission.ASSIGN_CARE_TEAM))
+    }
 }

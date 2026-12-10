@@ -1,5 +1,6 @@
 package com.hospice.app
 
+import com.hospice.app.security.ObservationTypes
 import com.hospice.app.security.Validators
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -38,5 +39,19 @@ class ValidatorsTest {
     @Test fun timeRules() {
         assertNull(Validators.time("09:30", "Time"))
         assertNotNull(Validators.time("25:61", "Time"))
+    }
+    @Test fun observationRanges() {
+        assertNull(Validators.observation(ObservationTypes.TEMPERATURE, "36.8"))
+        assertNotNull(Validators.observation(ObservationTypes.TEMPERATURE, "99"))
+        assertNull(Validators.observation(ObservationTypes.BLOOD_PRESSURE, "120/80"))
+        assertNotNull(Validators.observation(ObservationTypes.BLOOD_PRESSURE, "120-80"))
+        assertNotNull(Validators.observation(ObservationTypes.PULSE, "abc"))
+        assertNull(Validators.observation(ObservationTypes.PAIN, "7"))
+        assertNotNull(Validators.observation("Made-up type", "1"))
+    }
+    @Test fun severityRange() {
+        assertNull(Validators.severity(3))
+        assertNotNull(Validators.severity(0))
+        assertNotNull(Validators.severity(6))
     }
 }
