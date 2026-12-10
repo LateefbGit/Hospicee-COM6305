@@ -7,6 +7,7 @@ import com.hospice.app.data.entities.AppointmentStatus
 import com.hospice.app.data.entities.AppointmentStatusEntity
 import com.hospice.app.data.repository.AppointmentRepository
 import com.hospice.app.data.repository.AuthRepository
+import com.hospice.app.data.repository.ClinicalRepository
 import com.hospice.app.data.repository.PatientRepository
 import com.hospice.app.data.repository.StaffRepository
 import com.hospice.app.data.repository.VisitRepository
@@ -21,6 +22,7 @@ object ServiceLocator {
     lateinit var staff: StaffRepository; private set
     lateinit var appointments: AppointmentRepository; private set
     lateinit var visits: VisitRepository; private set
+    lateinit var clinical: ClinicalRepository; private set
 
     fun init(context: Context) {
         if (::db.isInitialized) return
@@ -31,12 +33,13 @@ object ServiceLocator {
         staff = StaffRepository(db, auth)
         appointments = AppointmentRepository(db)
         visits = VisitRepository(db)
+        clinical = ClinicalRepository(db)
     }
 
     /** First-run bootstrap: roles + admin always; synthetic demo users/patients in debug builds only. */
     suspend fun bootstrap() {
         auth.seedIfEmpty()
         db.appointmentStatusDao().insertAll(AppointmentStatus.entries.map { AppointmentStatusEntity(it.id, it.name) })
-        if (debuggable) DemoData.seed(auth, patients, db.patientDao().count())
+        if (debuggable) DemoData.seed(auth, patients, clinical, db.patientDao().count())
     }
 }
