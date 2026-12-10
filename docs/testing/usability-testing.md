@@ -1,17 +1,17 @@
 # Usability Testing
 
-Task-based walk-through. Record time taken, errors and observations per task and tester.
+Task-based walk-through by the project author on a physical phone, 10 December 2026. Tasks were not stopwatch-timed; the tester reported that all were completed easily. Results are as reported by the tester.
 
 | Task | Role | Target | Time (s) | Errors | Observations / improvements |
 |---|---|---|---|---|---|
-| Sign in | Any | < 15 s | | | |
-| Register a patient | Receptionist | < 90 s | | | |
-| Find a patient by surname | Receptionist | < 20 s | | | |
-| Book an appointment | Receptionist | < 90 s | | | |
-| Record a visit | Nurse | < 90 s | | | |
-| Add a care note | Nurse | < 60 s | | | |
-| Record an observation | Healthcare Assistant | < 30 s | | | |
-| Review the audit log | Administrator | < 30 s | | | |
+| Sign in | Any | < 15 s | Not timed | None | Completed without difficulty |
+| Register a patient | Receptionist | < 90 s | Not timed | None | Completed without difficulty after fix: the keyboard covered fields before BUG-02 was fixed |
+| Find a patient by surname | Receptionist | < 20 s | Not timed | None | Completed without difficulty |
+| Book an appointment | Receptionist | < 90 s | Not timed | None | Completed without difficulty after fix: the keyboard covered fields before BUG-02 was fixed |
+| Record a visit | Nurse | < 90 s | Not timed | None | Completed without difficulty after fix: the keyboard covered fields before BUG-02 was fixed |
+| Add a care note | Nurse | < 60 s | Not timed | None | Completed without difficulty after fix: the keyboard covered fields before BUG-02 was fixed |
+| Record an observation | Healthcare Assistant | < 30 s | Not timed | None | Completed without difficulty |
+| Review the audit log | Administrator | < 30 s | Not timed | None | Completed without difficulty |
 
 ## Heuristic checklist
 - [ ] Every screen has a title and a Back control
