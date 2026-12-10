@@ -44,19 +44,28 @@ import com.hospice.app.ui.common.ErrorText
 import com.hospice.app.ui.common.FormField
 import com.hospice.app.ui.common.LabelValue
 import com.hospice.app.ui.common.LoadingState
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 @Composable
-fun PatientListScreen(session: Session, onBack: () -> Unit, onOpen: (Long) -> Unit, onAdd: () -> Unit) {
+fun PatientListScreen(
+    session: Session, onBack: () -> Unit, onOpen: (Long) -> Unit, onAdd: () -> Unit, assignedOnly: Boolean = false
+) {
     var query by remember { mutableStateOf("") }
-    val patients by remember(query) { ServiceLocator.patients.patients(query) }.collectAsState(initial = null)
+    val patients by remember(query, assignedOnly) {
+        if (assignedOnly) {
+            ServiceLocator.clinical.myPatients().map { list ->
+                list.filter { query.isBlank() || it.fullName.contains(query.trim(), ignoreCase = true) || it.patientNumber.contains(query.trim(), ignoreCase = true) }
+            }
+        } else ServiceLocator.patients.patients(query)
+    }.collectAsState(initial = null)
 
     AppScaffold(
-        title = "Patients",
+        title = if (assignedOnly) "My patients" else "Patients",
         onBack = onBack,
         fab = {
-            if (Rbac.can(session.role, Permission.REGISTER_PATIENT)) {
+            if (!assignedOnly && Rbac.can(session.role, Permission.REGISTER_PATIENT)) {
                 FloatingActionButton(onClick = onAdd) { Icon(Icons.Default.Add, contentDescription = "Register patient") }
             }
         }

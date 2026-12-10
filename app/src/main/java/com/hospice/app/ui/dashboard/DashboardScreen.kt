@@ -28,6 +28,7 @@ private data class Module(val title: String, val subtitle: String, val route: St
 fun DashboardScreen(session: Session, onNavigate: (String) -> Unit, onLogout: () -> Unit) {
     val modules = listOf(
         Module("Patients", "Register, search and view patients", Routes.PATIENTS, Permission.VIEW_PATIENT_DEMOGRAPHICS),
+        Module("My patients", "Patients on my care list", Routes.MY_PATIENTS, Permission.VIEW_CLINICAL_RECORDS),
         Module("Appointments", "Schedule and view upcoming appointments", Routes.APPOINTMENTS, Permission.VIEW_APPOINTMENTS),
         Module("Visits", "Record and review patient visits", Routes.VISITS, Permission.VIEW_VISITS),
         Module("Staff", "Manage staff and accounts", Routes.STAFF, Permission.MANAGE_STAFF)
