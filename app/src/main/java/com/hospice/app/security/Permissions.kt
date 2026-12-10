@@ -6,7 +6,8 @@ import com.hospice.app.data.entities.RoleName
 enum class Permission {
     MANAGE_STAFF, MANAGE_ACCOUNTS,
     REGISTER_PATIENT, VIEW_PATIENT_DEMOGRAPHICS,
-    MANAGE_APPOINTMENTS, MANAGE_VISITS,
+    VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS,
+    VIEW_VISITS, MANAGE_VISITS,
     VIEW_CLINICAL_RECORDS, WRITE_CLINICAL_RECORDS, RECORD_OBSERVATIONS,
     VIEW_AUDIT_LOG
 }
@@ -17,18 +18,24 @@ object Rbac {
             Permission.MANAGE_STAFF, Permission.MANAGE_ACCOUNTS, Permission.VIEW_AUDIT_LOG
         ),
         RoleName.DOCTOR to setOf(
-            Permission.VIEW_PATIENT_DEMOGRAPHICS, Permission.MANAGE_APPOINTMENTS, Permission.MANAGE_VISITS,
+            Permission.VIEW_PATIENT_DEMOGRAPHICS,
+            Permission.VIEW_APPOINTMENTS, Permission.MANAGE_APPOINTMENTS,
+            Permission.VIEW_VISITS, Permission.MANAGE_VISITS,
             Permission.VIEW_CLINICAL_RECORDS, Permission.WRITE_CLINICAL_RECORDS, Permission.RECORD_OBSERVATIONS
         ),
         RoleName.NURSE to setOf(
-            Permission.VIEW_PATIENT_DEMOGRAPHICS, Permission.MANAGE_VISITS,
+            Permission.VIEW_PATIENT_DEMOGRAPHICS,
+            Permission.VIEW_APPOINTMENTS,
+            Permission.VIEW_VISITS, Permission.MANAGE_VISITS,
             Permission.VIEW_CLINICAL_RECORDS, Permission.WRITE_CLINICAL_RECORDS, Permission.RECORD_OBSERVATIONS
         ),
         RoleName.HEALTHCARE_ASSISTANT to setOf(
-            Permission.VIEW_PATIENT_DEMOGRAPHICS, Permission.VIEW_CLINICAL_RECORDS, Permission.RECORD_OBSERVATIONS
+            Permission.VIEW_PATIENT_DEMOGRAPHICS, Permission.VIEW_VISITS,
+            Permission.VIEW_CLINICAL_RECORDS, Permission.RECORD_OBSERVATIONS
         ),
         RoleName.RECEPTIONIST to setOf(
-            Permission.REGISTER_PATIENT, Permission.VIEW_PATIENT_DEMOGRAPHICS, Permission.MANAGE_APPOINTMENTS
+            Permission.REGISTER_PATIENT, Permission.VIEW_PATIENT_DEMOGRAPHICS,
+            Permission.VIEW_APPOINTMENTS, Permission.MANAGE_APPOINTMENTS
         )
     )
 
