@@ -1,6 +1,6 @@
 # Security Testing
 
-Executed on a physical Android phone on 10 December 2026 (debug build, synthetic data). Results are recorded as reported by the tester: "As expected" means the behaviour matched the Expected column. S07 (logcat), S10 (APK inspection), S11 (backup) and S12 (release build accounts) are tool-based checks.
+Executed on a vivo V60 Pro (physical Android phone) on 10 December 2026 (debug build, synthetic data). Results are recorded as reported by the tester: "As expected" means the behaviour matched the Expected column. S07 (logcat), S10 (APK inspection), S11 (backup) and S12 (release build accounts) are tool-based checks.
 
 | ID | Threat (see threat-analysis.md) | Test | Expected | Actual | Status | Action |
 |---|---|---|---|---|---|---|

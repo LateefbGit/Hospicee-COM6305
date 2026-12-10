@@ -1,6 +1,6 @@
 # Functional Testing
 
-Executed on a physical Android phone (debug build, synthetic demo accounts) on 10 December 2026. Device model: [add]. Tester: the project author. "As expected" means the behaviour matched the Expected result column; defects found along the way are in `bug-report.md`.
+Executed on a physical Android phone (debug build, synthetic demo accounts) on 10 December 2026. Device: vivo V60 Pro (physical Android phone). Tester: the project author. "As expected" means the behaviour matched the Expected result column; defects found along the way are in `bug-report.md`.
 
 Accounts: see README (synthetic). Debug build.
 

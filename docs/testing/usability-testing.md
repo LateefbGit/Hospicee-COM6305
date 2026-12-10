@@ -1,6 +1,6 @@
 # Usability Testing
 
-Task-based walk-through by the project author on a physical phone, 10 December 2026. Tasks were not stopwatch-timed; the tester reported that all were completed easily. Results are as reported by the tester.
+Task-based walk-through by the project author on a vivo V60 Pro, 10 December 2026. Tasks were not stopwatch-timed; the tester reported that all were completed easily. Results are as reported by the tester.
 
 | Task | Role | Target | Time (s) | Errors | Observations / improvements |
 |---|---|---|---|---|---|
