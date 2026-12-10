@@ -63,5 +63,8 @@ data class PatientEntity(
     val nextOfKinName: String,
     val nextOfKinPhone: String,
     val admissionDate: String,
+    val careTeam: String = "",
     val createdAtMillis: Long = System.currentTimeMillis()
-)
+) {
+    val fullName: String get() = "$firstName $surname"
+}

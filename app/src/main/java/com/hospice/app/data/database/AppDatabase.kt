@@ -15,7 +15,7 @@ import com.hospice.app.data.entities.UserEntity
 
 @Database(
     entities = [RoleEntity::class, UserEntity::class, StaffEntity::class, PatientEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -31,7 +31,11 @@ abstract class AppDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext, AppDatabase::class.java, "hospice.db"
-                ).build().also { instance = it }
+                )
+                    // Development only: only synthetic data exists, so a destructive reset is acceptable.
+                    // A production release would ship explicit Room migrations instead.
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build().also { instance = it }
             }
     }
 }

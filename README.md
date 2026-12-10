@@ -7,8 +7,8 @@ Android application (Kotlin, Jetpack Compose, Room) for secure management of pat
 ## Status
 | Release | Tag | Status |
 |---|---|---|
-| 0 – Requirements and Secure Design | v0.0.0 | In progress |
-| 1 – Patient Registration and Basic Security | v1.0.0 | Planned |
+| 0 – Requirements and Secure Design | v0.0.0 | Complete |
+| 1 – Patient Registration and Basic Security | v1.0.0 | Complete |
 | 2 – Appointments and Core Security | v2.0.0 | Planned |
 | 3 – Care Records and Advanced Functionality | v3.0.0 | Planned |
 | 4 – Advanced Security and Assurance | v4.0.0 | Planned |
@@ -19,3 +19,14 @@ See [`docs/`](docs) – requirements, user stories, acceptance criteria, archite
 ## Build
 Open in Android Studio (JDK 17+), let Gradle sync, run the `app` configuration.
 Demo login (synthetic, local only): `admin` / `Admin#2026demo`.
+
+## Demo accounts (synthetic, debug builds only)
+| Username | Role | Password |
+|---|---|---|
+| `admin` | Administrator | `Admin#2026demo` (bootstrap account, all builds) |
+| `dr.patel` | Doctor | `Demo#Passw0rd!` |
+| `nurse.jones` | Nurse | `Demo#Passw0rd!` |
+| `hca.brown` | Healthcare Assistant | `Demo#Passw0rd!` |
+| `reception.lee` | Receptionist | `Demo#Passw0rd!` |
+
+These credentials are fictional and exist only for local demonstration. Never reuse them for real data.

@@ -11,7 +11,7 @@ import com.hospice.app.data.entities.StaffEntity
 import com.hospice.app.data.entities.UserEntity
 import kotlinx.coroutines.flow.Flow
 
-// All queries are parameterised by Room, which prevents SQL injection.
+// All queries are parameterised by Room (bound arguments), which prevents SQL injection.
 
 @Dao
 interface RoleDao {
@@ -33,8 +33,26 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE username = :username LIMIT 1")
     suspend fun byUsername(username: String): UserEntity?
 
+    @Query("SELECT * FROM users WHERE id = :id")
+    suspend fun byId(id: Long): UserEntity?
+
     @Query("SELECT COUNT(*) FROM users")
     suspend fun count(): Int
+}
+
+/** Staff joined with their account and role, for the staff-management screen. */
+data class StaffRow(
+    val staffId: Long,
+    val userId: Long,
+    val firstName: String,
+    val surname: String,
+    val jobTitle: String,
+    val email: String,
+    val username: String,
+    val role: String,
+    val active: Boolean
+) {
+    val fullName: String get() = "$firstName $surname"
 }
 
 @Dao
@@ -44,8 +62,23 @@ interface StaffDao {
     @Query("SELECT * FROM staff WHERE userId = :userId LIMIT 1")
     suspend fun byUserId(userId: Long): StaffEntity?
 
-    @Query("SELECT * FROM staff ORDER BY surname")
-    fun all(): Flow<List<StaffEntity>>
+    @Query("SELECT * FROM staff WHERE id = :id")
+    suspend fun byId(id: Long): StaffEntity?
+
+    @Query(
+        "SELECT s.id AS staffId, s.userId AS userId, s.firstName AS firstName, s.surname AS surname, " +
+            "s.jobTitle AS jobTitle, s.email AS email, u.username AS username, r.name AS role, u.active AS active " +
+            "FROM staff s JOIN users u ON u.id = s.userId JOIN roles r ON r.id = u.roleId ORDER BY s.surname, s.firstName"
+    )
+    fun rows(): Flow<List<StaffRow>>
+
+    @Query(
+        "SELECT s.id AS staffId, s.userId AS userId, s.firstName AS firstName, s.surname AS surname, " +
+            "s.jobTitle AS jobTitle, s.email AS email, u.username AS username, r.name AS role, u.active AS active " +
+            "FROM staff s JOIN users u ON u.id = s.userId JOIN roles r ON r.id = u.roleId " +
+            "WHERE r.name IN (:roles) AND u.active = 1 ORDER BY s.surname, s.firstName"
+    )
+    suspend fun activeWithRoles(roles: List<String>): List<StaffRow>
 }
 
 @Dao
@@ -66,6 +99,9 @@ interface PatientDao {
     @Query("SELECT * FROM patients WHERE id = :id")
     suspend fun byId(id: Long): PatientEntity?
 
+    @Query("SELECT * FROM patients WHERE patientNumber = :number LIMIT 1")
+    suspend fun byNumber(number: String): PatientEntity?
+
     @Query("SELECT COUNT(*) FROM patients")
-    fun count(): Flow<Int>
+    suspend fun count(): Int
 }
