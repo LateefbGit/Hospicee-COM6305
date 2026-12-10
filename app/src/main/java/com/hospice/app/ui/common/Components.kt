@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -66,7 +67,8 @@ fun AppScaffold(
             )
         },
         floatingActionButton = fab,
-        content = content
+        // imePadding lifts content above the on-screen keyboard (the app draws edge-to-edge).
+        content = { padding -> Box(Modifier.imePadding()) { content(padding) } }
     )
 }
 
