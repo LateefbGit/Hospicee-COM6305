@@ -103,7 +103,7 @@ fun StaffFormScreen(onDone: () -> Unit, onBack: () -> Unit) {
             FormField("First name", first, { first = it }, maxLength = 50)
             FormField("Surname", last, { last = it }, maxLength = 50)
             FormField("Job title", title, { title = it }, maxLength = 60)
-            FormField("Email", email, { email = it }, KeyboardType.Email, maxLength = 100)
+            FormField("Email", email, { email = it }, keyboard = KeyboardType.Email, maxLength = 100)
             ChoiceField("Role", roleLabels.keys.toList(), role) { role = it }
             FormField("Username (lower-case)", username, { username = it }, maxLength = 30)
             OutlinedTextField(

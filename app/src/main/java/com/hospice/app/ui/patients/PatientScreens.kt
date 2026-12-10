@@ -133,9 +133,9 @@ fun PatientFormScreen(patientId: Long, onDone: () -> Unit, onBack: () -> Unit) {
             FormField("Surname", last, { last = it }, maxLength = 50)
             FormField("Date of birth (yyyy-MM-dd)", dob, { dob = it }, maxLength = 10)
             ChoiceField("Gender", Validators.GENDERS, gender) { gender = it }
-            FormField("Phone", phone, { phone = it }, KeyboardType.Phone, maxLength = 16)
+            FormField("Phone", phone, { phone = it }, keyboard = KeyboardType.Phone, maxLength = 16)
             FormField("Next of kin name", nokName, { nokName = it }, maxLength = 50)
-            FormField("Next of kin phone", nokPhone, { nokPhone = it }, KeyboardType.Phone, maxLength = 16)
+            FormField("Next of kin phone", nokPhone, { nokPhone = it }, keyboard = KeyboardType.Phone, maxLength = 16)
             FormField("Referral/admission date (yyyy-MM-dd)", admitted, { admitted = it }, maxLength = 10)
             FormField("Assigned care team (e.g. Team A)", team, { team = it }, maxLength = 50)
             ErrorText(error)
