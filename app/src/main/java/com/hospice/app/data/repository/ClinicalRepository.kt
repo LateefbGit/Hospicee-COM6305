@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import com.hospice.app.security.audited
 
 data class CareRecordView(val id: Long, val type: String, val content: String, val author: String, val createdAt: Long, val updatedAt: Long)
 data class CarePlanView(val version: Int, val plan: String, val author: String, val updatedAt: Long)
@@ -43,7 +44,7 @@ class ClinicalRepository(private val db: AppDatabase) {
 
     suspend fun checkAccess(patientId: Long): Result<Unit> = runCatching {
         requireAssigned(patientId, Permission.VIEW_CLINICAL_RECORDS); Unit
-    }.mapFailure()
+    }.audited("CARE_RECORD_ACCESS", "patient", patientId).mapFailure()
 
     // ---------------- care records ----------------
 
@@ -63,7 +64,7 @@ class ClinicalRepository(private val db: AppDatabase) {
             CareRecordEntity(patientId = patientId, authorStaffId = s.staffId, recordType = type,
                 encryptedContent = CryptoManager.encrypt(content.trim()), createdAtMillis = now, updatedAtMillis = now)
         )
-    }.mapFailure()
+    }.audited("CARE_RECORD_CREATE", "care_record").mapFailure()
 
     suspend fun updateCareRecord(recordId: Long, content: String): Result<Unit> = runCatching {
         val record = db.careRecordDao().byId(recordId) ?: throw IllegalArgumentException("Record not found.")
@@ -72,7 +73,7 @@ class ClinicalRepository(private val db: AppDatabase) {
         db.careRecordDao().update(
             record.copy(encryptedContent = CryptoManager.encrypt(content.trim()), updatedAtMillis = System.currentTimeMillis())
         )
-    }.mapFailure()
+    }.audited("CARE_RECORD_UPDATE", "care_record", recordId).mapFailure()
 
     // ---------------- care plan (versioned) ----------------
 
@@ -92,7 +93,7 @@ class ClinicalRepository(private val db: AppDatabase) {
                 updatedByStaffId = s.staffId, updatedAtMillis = System.currentTimeMillis())
         )
         version
-    }.mapFailure()
+    }.audited("CARE_PLAN_UPDATE", "patient", patientId).mapFailure()
 
     // ---------------- symptoms ----------------
 
@@ -112,7 +113,7 @@ class ClinicalRepository(private val db: AppDatabase) {
                 encryptedDescription = CryptoManager.encrypt(description.trim()), severity = severity,
                 recordedAtMillis = System.currentTimeMillis())
         )
-    }.mapFailure()
+    }.audited("SYMPTOM_CREATE", "patient", patientId).mapFailure()
 
     // ---------------- observations ----------------
 
@@ -130,7 +131,7 @@ class ClinicalRepository(private val db: AppDatabase) {
             ObservationEntity(patientId = patientId, recordedByStaffId = s.staffId, obsType = type,
                 encryptedValue = CryptoManager.encrypt(value.trim()), recordedAtMillis = System.currentTimeMillis())
         )
-    }.mapFailure()
+    }.audited("OBSERVATION_CREATE", "patient", patientId).mapFailure()
 
     // ---------------- care team ----------------
 
@@ -150,12 +151,12 @@ class ClinicalRepository(private val db: AppDatabase) {
         if (db.staffDao().byId(staffId) == null) throw IllegalArgumentException("Staff member not found.")
         db.careTeamDao().insert(CareTeamAssignmentEntity(patientId = patientId, staffId = staffId))
         Unit
-    }.mapFailure()
+    }.audited("CARE_TEAM_ASSIGN", "patient", patientId).mapFailure()
 
     suspend fun unassign(patientId: Long, staffId: Long): Result<Unit> = runCatching {
         AccessControl.require(Permission.ASSIGN_CARE_TEAM)
         db.careTeamDao().remove(patientId, staffId)
-    }.mapFailure()
+    }.audited("CARE_TEAM_UNASSIGN", "patient", patientId).mapFailure()
 
     /** Patients on the signed-in staff member's care list. */
     fun myPatients(): Flow<List<PatientEntity>> = flow {

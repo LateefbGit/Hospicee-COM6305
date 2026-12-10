@@ -23,3 +23,18 @@
 
 ## Least privilege summary
 See the role matrix in `requirements.md` and `Permissions.kt`.
+
+## Implementation status (v4.0.0)
+| Control | Status | Where |
+|---|---|---|
+| PBKDF2 hashing, lockout, policy | Implemented | `PasswordHasher`, `AuthRepository`, `Validators.password` |
+| Session: in-memory, 10 min idle, logout, background expiry check | Implemented | `SessionManager`, `MainActivity`, `AppNavigation` |
+| RBAC in UI and data layer | Implemented | `Permissions.kt`, `AccessControl`, repositories |
+| Need-to-know (care team) for clinical data | Implemented | `ClinicalRepository.requireAssigned` |
+| Field encryption with Keystore AES-GCM | Implemented | `CryptoManager` |
+| Input validation and parameterised queries | Implemented | `Validators`, DAOs |
+| Audit logging | Implemented | `AuditLogger`, `audit_log` |
+| FLAG_SECURE, backup/transfer exclusion | Implemented | `MainActivity`, manifest, `data_extraction_rules.xml` |
+| Release hardening (R8, log stripping, signing) | Implemented | `proguard-rules.pro`, `app/build.gradle.kts` |
+| MFA, whole-database encryption, remote audit sink, certificate pinning | Not implemented | See `evaluation/evaluation.md` |
+| Cloud integration | Investigated only | `cloud-investigation.md` |

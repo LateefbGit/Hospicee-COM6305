@@ -15,3 +15,12 @@
 | T11 | Default/seed credentials left in production | Spoofing | Admin account | Medium | High | Seed account is demo-only; force password change before real use (documented) |
 
 Residual risks are evaluated in the final report.
+
+## Residual risk after Release 4 (to be confirmed by testing)
+| Threat | Residual risk | Reason |
+|---|---|---|
+| T1 | Low-Medium | Lockout can be used to deny service to a user; no MFA |
+| T2 | Medium | Names, IDs, DOB, appointment times remain unencrypted; a stolen **unlocked** device still exposes data |
+| T3 | Medium | Doctors may self-assign to a care team (audited, not blocked) |
+| T8 | Medium | Audit log is local and could be removed by someone with device/root access |
+| T11 | Medium | Bootstrap admin credentials are documented for demonstration and must be changed |

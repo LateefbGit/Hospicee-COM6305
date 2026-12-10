@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import com.hospice.app.security.audited
 
 class StaffRepository(private val db: AppDatabase, private val auth: AuthRepository) {
 
@@ -31,12 +32,12 @@ class StaffRepository(private val db: AppDatabase, private val auth: AuthReposit
         )?.let { throw IllegalArgumentException(it) }
         if (db.userDao().byUsername(u) != null) throw IllegalArgumentException("That username is already taken.")
         auth.createAccountUnchecked(u, password, role, first.trim(), last.trim(), title.trim(), email.trim())
-    }.mapFailure()
+    }.audited("STAFF_ACCOUNT_CREATE", "staff").mapFailure()
 
     suspend fun setActive(userId: Long, active: Boolean): Result<Unit> = runCatching {
         val s = AccessControl.require(Permission.MANAGE_ACCOUNTS)
         if (s.userId == userId && !active) throw IllegalArgumentException("You cannot deactivate your own account.")
         val user = db.userDao().byId(userId) ?: throw IllegalArgumentException("Account not found.")
         db.userDao().update(user.copy(active = active, failedAttempts = 0, lockedUntilMillis = 0))
-    }.mapFailure()
+    }.audited(if (active) "STAFF_ACCOUNT_ACTIVATE" else "STAFF_ACCOUNT_DEACTIVATE", "user", userId).mapFailure()
 }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import com.hospice.app.security.audited
 
 class AppointmentRepository(private val db: AppDatabase) {
 
@@ -42,7 +43,7 @@ class AppointmentRepository(private val db: AppDatabase) {
         AccessControl.require(Permission.MANAGE_APPOINTMENTS)
         validate(a.copy(id = 0), isNew = true)
         db.appointmentDao().insert(a.copy(id = 0, statusId = AppointmentStatus.SCHEDULED.id))
-    }.mapFailure()
+    }.audited("APPOINTMENT_CREATE", "appointment").mapFailure()
 
     suspend fun update(a: AppointmentEntity): Result<Unit> = runCatching {
         AccessControl.require(Permission.MANAGE_APPOINTMENTS)
@@ -50,13 +51,13 @@ class AppointmentRepository(private val db: AppDatabase) {
         if (existing.statusId == AppointmentStatus.CANCELLED.id) throw IllegalArgumentException("A cancelled appointment cannot be changed.")
         validate(a, isNew = false)
         db.appointmentDao().update(a.copy(statusId = existing.statusId, createdAtMillis = existing.createdAtMillis))
-    }.mapFailure()
+    }.audited("APPOINTMENT_UPDATE", "appointment", a.id).mapFailure()
 
     suspend fun cancel(id: Long): Result<Unit> = runCatching {
         AccessControl.require(Permission.MANAGE_APPOINTMENTS)
         val existing = db.appointmentDao().byId(id) ?: throw IllegalArgumentException("Appointment not found.")
         db.appointmentDao().update(existing.copy(statusId = AppointmentStatus.CANCELLED.id))
-    }.mapFailure()
+    }.audited("APPOINTMENT_CANCEL", "appointment", id).mapFailure()
 
     /** Throws IllegalArgumentException with a user-safe message when the appointment is invalid or conflicts. */
     private suspend fun validate(a: AppointmentEntity, isNew: Boolean) {

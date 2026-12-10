@@ -11,9 +11,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.hospice.app.data.ServiceLocator
+import com.hospice.app.security.AuditLogger
 import com.hospice.app.security.SessionManager
 import com.hospice.app.ui.appointments.AppointmentFormScreen
 import com.hospice.app.ui.appointments.AppointmentListScreen
+import com.hospice.app.ui.audit.AuditScreen
+import com.hospice.app.ui.auth.ChangePasswordScreen
 import com.hospice.app.ui.auth.LoginScreen
 import com.hospice.app.ui.care_records.CareRecordsScreen
 import com.hospice.app.ui.dashboard.DashboardScreen
@@ -41,6 +44,8 @@ object Routes {
     const val APPOINTMENT_FORM = "appointmentForm/{id}"
     const val VISITS = "visits"
     const val VISIT_FORM = "visitForm"
+    const val AUDIT = "audit"
+    const val CHANGE_PASSWORD = "changePassword"
 
     fun patient(id: Long) = "patient/$id"
     fun care(id: Long) = "care/$id"
@@ -77,7 +82,7 @@ fun AppNavigation() {
         }
         composable(Routes.DASHBOARD) {
             session?.let { s ->
-                DashboardScreen(s, onNavigate = { nav.navigate(it) }, onLogout = { SessionManager.end() })
+                DashboardScreen(s, onNavigate = { nav.navigate(it) }, onLogout = { AuditLogger.log("LOGOUT"); SessionManager.end() })
             }
         }
         composable(Routes.PATIENTS) {
@@ -118,5 +123,7 @@ fun AppNavigation() {
             session?.let { s -> VisitListScreen(s, onBack = back, onAdd = { nav.navigate(Routes.VISIT_FORM) }) }
         }
         composable(Routes.VISIT_FORM) { VisitFormScreen(onDone = back, onBack = back) }
+        composable(Routes.AUDIT) { AuditScreen(onBack = back) }
+        composable(Routes.CHANGE_PASSWORD) { ChangePasswordScreen(onBack = back) }
     }
 }

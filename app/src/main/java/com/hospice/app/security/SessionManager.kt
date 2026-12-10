@@ -20,7 +20,7 @@ object SessionManager {
     /** Ends the session when idle for too long; returns true if still valid. */
     fun validate(now: Long = System.currentTimeMillis()): Boolean {
         if (_session.value == null) return false
-        if (now - lastActivity > TIMEOUT_MS) { end(); return false }
+        if (now - lastActivity > TIMEOUT_MS) { AuditLogger.log("SESSION_TIMEOUT"); end(); return false }
         return true
     }
 }
