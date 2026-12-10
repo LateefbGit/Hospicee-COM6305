@@ -15,7 +15,9 @@ import com.hospice.app.security.SessionManager
 import com.hospice.app.ui.appointments.AppointmentFormScreen
 import com.hospice.app.ui.appointments.AppointmentListScreen
 import com.hospice.app.ui.auth.LoginScreen
+import com.hospice.app.ui.care_records.CareRecordsScreen
 import com.hospice.app.ui.dashboard.DashboardScreen
+import com.hospice.app.ui.patients.PatientExtras
 import com.hospice.app.ui.patients.PatientFormScreen
 import com.hospice.app.ui.patients.PatientListScreen
 import com.hospice.app.ui.patients.PatientProfileScreen
@@ -29,6 +31,8 @@ object Routes {
     const val LOGIN = "login"
     const val DASHBOARD = "dashboard"
     const val PATIENTS = "patients"
+    const val MY_PATIENTS = "myPatients"
+    const val CARE = "care/{id}"
     const val PATIENT = "patient/{id}"
     const val PATIENT_FORM = "patientForm/{id}"
     const val STAFF = "staff"
@@ -39,6 +43,7 @@ object Routes {
     const val VISIT_FORM = "visitForm"
 
     fun patient(id: Long) = "patient/$id"
+    fun care(id: Long) = "care/$id"
     fun patientForm(id: Long) = "patientForm/$id"
     fun appointmentForm(id: Long) = "appointmentForm/$id"
 }
@@ -83,8 +88,18 @@ fun AppNavigation() {
         composable(Routes.PATIENT, arguments = idArg) { entry ->
             val id = entry.longArg("id")
             session?.let { s ->
-                PatientProfileScreen(s, id, onBack = back, onEdit = { nav.navigate(Routes.patientForm(id)) })
+                PatientProfileScreen(s, id, onBack = back, onEdit = { nav.navigate(Routes.patientForm(id)) }) {
+                    PatientExtras(s, id, onOpenCare = { nav.navigate(Routes.care(id)) })
+                }
             }
+        }
+        composable(Routes.MY_PATIENTS) {
+            session?.let { s ->
+                PatientListScreen(s, onBack = back, onOpen = { nav.navigate(Routes.patient(it)) }, onAdd = {}, assignedOnly = true)
+            }
+        }
+        composable(Routes.CARE, arguments = idArg) { entry ->
+            session?.let { s -> CareRecordsScreen(s, entry.longArg("id"), onBack = back) }
         }
         composable(Routes.PATIENT_FORM, arguments = idArg) { entry ->
             PatientFormScreen(entry.longArg("id"), onDone = back, onBack = back)

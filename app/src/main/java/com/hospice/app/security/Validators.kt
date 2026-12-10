@@ -5,6 +5,16 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeParseException
 
+object ObservationTypes {
+    const val TEMPERATURE = "Temperature (C)"
+    const val PULSE = "Pulse (bpm)"
+    const val BLOOD_PRESSURE = "Blood pressure (mmHg)"
+    const val RESPIRATORY_RATE = "Respiratory rate (/min)"
+    const val OXYGEN = "Oxygen saturation (%)"
+    const val PAIN = "Pain score (0-10)"
+    val ALL = listOf(TEMPERATURE, PULSE, BLOOD_PRESSURE, RESPIRATORY_RATE, OXYGEN, PAIN)
+}
+
 /** Pure input validation. Each function returns an error message, or null when the value is valid. */
 object Validators {
     val GENDERS = listOf("Female", "Male", "Non-binary", "Prefer not to say")
@@ -13,7 +23,8 @@ object Validators {
     private val PATIENT_NO = Regex("^[A-Z0-9\\-]{4,20}$")
     private val PHONE = Regex("^\\+?[0-9 ]{7,15}$")
     private val USERNAME = Regex("^[a-z0-9._]{3,30}$")
-    private val EMAIL = Regex("^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$")
+    private val BLOOD_PRESSURE = Regex("""^\d{2,3}/\d{2,3}$""")
+    private val EMAIL =Regex("^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$")
 
     fun firstError(vararg errors: String?): String? = errors.firstOrNull { it != null }
 
@@ -81,4 +92,27 @@ object Validators {
         date(p.admissionDate, "Admission date"),
         text(p.careTeam, "Care team", 50, required = false)
     )
+
+    val RECORD_TYPES = listOf("Care note", "Clinical review", "Handover", "Family conversation")
+
+    fun severity(v: Int): String? = if (v in 1..5) null else "Severity must be between 1 and 5."
+
+    fun observation(type: String, value: String): String? {
+        val v = value.trim()
+        if (type !in ObservationTypes.ALL) return "Select an observation type."
+        fun number(min: Double, max: Double, label: String): String? {
+            val d = v.toDoubleOrNull() ?: return "$label must be a number."
+            return if (d in min..max) null else "$label must be between $min and $max."
+        }
+        return when (type) {
+            ObservationTypes.TEMPERATURE -> number(30.0, 45.0, "Temperature")
+            ObservationTypes.PULSE -> number(20.0, 250.0, "Pulse")
+            ObservationTypes.RESPIRATORY_RATE -> number(4.0, 60.0, "Respiratory rate")
+            ObservationTypes.OXYGEN -> number(50.0, 100.0, "Oxygen saturation")
+            ObservationTypes.PAIN -> number(0.0, 10.0, "Pain score")
+            ObservationTypes.BLOOD_PRESSURE ->
+                if (BLOOD_PRESSURE.matches(v)) null else "Blood pressure must look like 120/80."
+            else -> "Select an observation type."
+        }
+    }
 }
