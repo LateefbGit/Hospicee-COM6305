@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import com.hospice.app.security.audited
 
 /**
  * Contact details and next-of-kin fields are encrypted at rest (AES-GCM, Android Keystore key).
@@ -35,7 +36,7 @@ class PatientRepository(private val dao: PatientDao) {
         Validators.patient(p)?.let { throw IllegalArgumentException(it) }
         if (dao.byNumber(p.patientNumber) != null) throw IllegalArgumentException("A patient with this ID already exists.")
         dao.insert(encrypt(p))
-    }.mapFailure()
+    }.audited("PATIENT_CREATE", "patient").mapFailure()
 
     suspend fun update(input: PatientEntity): Result<Unit> = runCatching {
         AccessControl.require(Permission.REGISTER_PATIENT)
@@ -44,7 +45,7 @@ class PatientRepository(private val dao: PatientDao) {
         val clash = dao.byNumber(p.patientNumber)
         if (clash != null && clash.id != p.id) throw IllegalArgumentException("A patient with this ID already exists.")
         dao.update(encrypt(p))
-    }.mapFailure()
+    }.audited("PATIENT_UPDATE", "patient", input.id).mapFailure()
 
     /** Used only by the demo-data seeder (no session exists at that point). */
     internal suspend fun insertUnchecked(p: PatientEntity): Long = dao.insert(encrypt(normalise(p)))

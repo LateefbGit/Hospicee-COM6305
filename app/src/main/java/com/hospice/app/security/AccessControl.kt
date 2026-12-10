@@ -14,7 +14,10 @@ object AccessControl {
 
     fun require(permission: Permission): Session {
         val s = current()
-        if (!Rbac.can(s.role, permission)) throw Denied("You do not have permission to do that.")
+        if (!Rbac.can(s.role, permission)) {
+            AuditLogger.log("ACCESS_DENIED:${permission.name}", outcome = "DENIED")
+            throw Denied("You do not have permission to do that.")
+        }
         return s
     }
 

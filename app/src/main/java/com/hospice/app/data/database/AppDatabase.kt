@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.hospice.app.data.dao.AppointmentDao
+import com.hospice.app.data.dao.AuditDao
 import com.hospice.app.data.dao.AppointmentStatusDao
 import com.hospice.app.data.dao.CarePlanDao
 import com.hospice.app.data.dao.CareRecordDao
@@ -17,6 +18,7 @@ import com.hospice.app.data.dao.SymptomDao
 import com.hospice.app.data.dao.UserDao
 import com.hospice.app.data.dao.VisitDao
 import com.hospice.app.data.entities.AppointmentEntity
+import com.hospice.app.data.entities.AuditLogEntity
 import com.hospice.app.data.entities.AppointmentStatusEntity
 import com.hospice.app.data.entities.CarePlanEntity
 import com.hospice.app.data.entities.CareRecordEntity
@@ -35,9 +37,9 @@ import com.hospice.app.data.entities.VisitEntity
         RoleEntity::class, UserEntity::class, StaffEntity::class, PatientEntity::class,
         AppointmentStatusEntity::class, AppointmentEntity::class, VisitEntity::class, StaffAssignmentEntity::class,
         CareTeamAssignmentEntity::class, CareRecordEntity::class, CarePlanEntity::class,
-        SymptomEntity::class, ObservationEntity::class
+        SymptomEntity::class, ObservationEntity::class, AuditLogEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -53,6 +55,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun carePlanDao(): CarePlanDao
     abstract fun symptomDao(): SymptomDao
     abstract fun observationDao(): ObservationDao
+    abstract fun auditDao(): AuditDao
 
     companion object {
         @Volatile private var instance: AppDatabase? = null

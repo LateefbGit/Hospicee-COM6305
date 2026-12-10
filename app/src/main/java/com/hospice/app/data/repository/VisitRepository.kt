@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import com.hospice.app.security.audited
 
 class VisitRepository(private val db: AppDatabase) {
 
@@ -44,11 +45,11 @@ class VisitRepository(private val db: AppDatabase) {
             db.visitDao().insertAssignments(staffIds.distinct().map { StaffAssignmentEntity(visitId = visitId, staffId = it) })
             visitId
         }
-    }.mapFailure()
+    }.audited("VISIT_CREATE", "visit").mapFailure()
 
     suspend fun setStatus(visitId: Long, status: VisitStatus): Result<Unit> = runCatching {
         AccessControl.require(Permission.MANAGE_VISITS)
         db.visitDao().byId(visitId) ?: throw IllegalArgumentException("Visit not found.")
         db.visitDao().setStatus(visitId, status.name)
-    }.mapFailure()
+    }.audited("VISIT_STATUS_CHANGE", "visit", visitId).mapFailure()
 }
