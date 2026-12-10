@@ -21,7 +21,7 @@ import com.hospice.app.security.Permission
 import com.hospice.app.security.Rbac
 import com.hospice.app.security.Session
 
-private data class Module(val title: String, val subtitle: String, val route: String, val permission: Permission)
+private data class Module(val title: String, val subtitle: String, val route: String, val permission: Permission?)
 
 /** Dashboard tiles are shown only if the signed-in role holds the matching permission. */
 @Composable
@@ -31,8 +31,10 @@ fun DashboardScreen(session: Session, onNavigate: (String) -> Unit, onLogout: ()
         Module("My patients", "Patients on my care list", Routes.MY_PATIENTS, Permission.VIEW_CLINICAL_RECORDS),
         Module("Appointments", "Schedule and view upcoming appointments", Routes.APPOINTMENTS, Permission.VIEW_APPOINTMENTS),
         Module("Visits", "Record and review patient visits", Routes.VISITS, Permission.VIEW_VISITS),
-        Module("Staff", "Manage staff and accounts", Routes.STAFF, Permission.MANAGE_STAFF)
-    ).filter { Rbac.can(session.role, it.permission) }
+        Module("Staff", "Manage staff and accounts", Routes.STAFF, Permission.MANAGE_STAFF),
+        Module("Audit log", "Review security-relevant activity", Routes.AUDIT, Permission.VIEW_AUDIT_LOG),
+        Module("Change password", "Update your sign-in password", Routes.CHANGE_PASSWORD, null)
+    ).filter { it.permission == null || Rbac.can(session.role, it.permission) }
 
     Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState())) {
         Text("Dashboard", style = MaterialTheme.typography.headlineMedium)
