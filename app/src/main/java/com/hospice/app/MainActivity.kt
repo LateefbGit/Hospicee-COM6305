@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +15,7 @@ import com.hospice.app.data.ServiceLocator
 import com.hospice.app.navigation.AppNavigation
 import com.hospice.app.security.SessionManager
 import com.hospice.app.ui.common.LoadingState
+import com.hospice.app.ui.theme.HospiceTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
         ServiceLocator.init(applicationContext)
 
         setContent {
-            MaterialTheme {
+            HospiceTheme {
                 Surface {
                     var ready by remember { mutableStateOf(false) }
                     LaunchedEffect(Unit) {
