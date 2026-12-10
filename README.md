@@ -9,7 +9,7 @@ Android application (Kotlin, Jetpack Compose, Room) for secure management of pat
 |---|---|---|
 | 0 – Requirements and Secure Design | v0.0.0 | Complete |
 | 1 – Patient Registration and Basic Security | v1.0.0 | Complete |
-| 2 – Appointments and Core Security | v2.0.0 | Planned |
+| 2 – Appointments and Core Security | v2.0.0 | Complete |
 | 3 – Care Records and Advanced Functionality | v3.0.0 | Planned |
 | 4 – Advanced Security and Assurance | v4.0.0 | Planned |
 

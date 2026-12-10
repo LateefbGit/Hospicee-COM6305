@@ -28,4 +28,13 @@ class RbacTest {
         assertTrue(Rbac.can(RoleName.HEALTHCARE_ASSISTANT, Permission.RECORD_OBSERVATIONS))
         assertFalse(Rbac.can(RoleName.HEALTHCARE_ASSISTANT, Permission.WRITE_CLINICAL_RECORDS))
     }
+    @Test fun receptionistCannotAccessVisits() {
+        assertFalse(Rbac.can(RoleName.RECEPTIONIST, Permission.VIEW_VISITS))
+        assertFalse(Rbac.can(RoleName.RECEPTIONIST, Permission.MANAGE_VISITS))
+    }
+    @Test fun onlyReceptionistAndDoctorManageAppointments() {
+        assertTrue(Rbac.can(RoleName.DOCTOR, Permission.MANAGE_APPOINTMENTS))
+        assertFalse(Rbac.can(RoleName.NURSE, Permission.MANAGE_APPOINTMENTS))
+        assertFalse(Rbac.can(RoleName.HEALTHCARE_ASSISTANT, Permission.VIEW_APPOINTMENTS))
+    }
 }
