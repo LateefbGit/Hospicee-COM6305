@@ -1,8 +1,8 @@
 package com.hospice.app.security
 
-import android.util.Base64
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.Base64
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
@@ -14,14 +14,14 @@ object PasswordHasher {
 
     fun newSalt(): String {
         val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
-        return Base64.encodeToString(salt, Base64.NO_WRAP)
+        return Base64.getEncoder().encodeToString(salt)
     }
 
     fun hash(password: CharArray, saltB64: String): String {
-        val spec = PBEKeySpec(password, Base64.decode(saltB64, Base64.NO_WRAP), ITERATIONS, KEY_BITS)
+        val spec = PBEKeySpec(password, Base64.getDecoder().decode(saltB64), ITERATIONS, KEY_BITS)
         try {
             val bytes = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
-            return Base64.encodeToString(bytes, Base64.NO_WRAP)
+            return Base64.getEncoder().encodeToString(bytes)
         } finally {
             spec.clearPassword()
         }

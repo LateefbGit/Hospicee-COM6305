@@ -19,31 +19,32 @@ class AuthRepository(private val db: AppDatabase) {
     private val maxAttempts = 5
     private val lockoutMs = 5 * 60 * 1000L
 
-    /** Seeds roles and one SYNTHETIC administrator account for first launch (demo only). */
+    /** Seeds the roles and ONE synthetic bootstrap administrator on first launch. */
     suspend fun seedIfEmpty() {
         RoleName.entries.forEach { db.roleDao().insert(RoleEntity(name = it.name)) }
         if (db.userDao().count() > 0) return
-        seedUser("admin", "Admin#2026demo", RoleName.ADMINISTRATOR, "Alex", "Admin", "System Administrator")
+        createAccountUnchecked("admin", "Admin#2026demo", RoleName.ADMINISTRATOR, "Alex", "Admin", "System Administrator", "admin@example.invalid")
     }
 
-    suspend fun seedUser(
+    /** Creates a user + staff profile WITHOUT permission checks. Callers must authorise first. Returns the staff id. */
+    suspend fun createAccountUnchecked(
         username: String, password: String, role: RoleName,
-        first: String, last: String, title: String
-    ) {
+        first: String, last: String, title: String, email: String
+    ): Long {
         val roleId = db.roleDao().byName(role.name)!!.id
         val salt = PasswordHasher.newSalt()
         val hash = PasswordHasher.hash(password.toCharArray(), salt)
         val userId = db.userDao().insert(UserEntity(username = username, passwordHash = hash, salt = salt, roleId = roleId))
-        db.staffDao().insert(
-            StaffEntity(userId = userId, firstName = first, surname = last, jobTitle = title, email = "$username@example.invalid")
+        return db.staffDao().insert(
+            StaffEntity(userId = userId, firstName = first, surname = last, jobTitle = title, email = email)
         )
     }
 
     suspend fun login(username: String, password: CharArray): LoginResult {
-        val user = db.userDao().byUsername(username.trim())
+        val user = db.userDao().byUsername(username.trim().lowercase())
         val now = System.currentTimeMillis()
         if (user == null || !user.active) {
-            // Equalise timing for unknown users.
+            // Equalise timing for unknown users so response time does not reveal valid usernames.
             PasswordHasher.hash(password, PasswordHasher.newSalt())
             return LoginResult.InvalidCredentials
         }
@@ -52,7 +53,8 @@ class AuthRepository(private val db: AppDatabase) {
         return if (PasswordHasher.verify(password, user.salt, user.passwordHash)) {
             db.userDao().update(user.copy(failedAttempts = 0, lockedUntilMillis = 0))
             val role = RoleName.valueOf(db.roleDao().byId(user.roleId)!!.name)
-            LoginResult.Success(Session(user.id, user.username, role))
+            val staffId = db.staffDao().byUserId(user.id)?.id ?: 0L
+            LoginResult.Success(Session(user.id, user.username, role, staffId))
         } else {
             val attempts = user.failedAttempts + 1
             val lock = if (attempts >= maxAttempts) now + lockoutMs else 0L
