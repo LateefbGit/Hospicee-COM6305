@@ -1,6 +1,6 @@
 # Security Testing
 
-Executed on a vivo V60 Pro (physical Android phone) on 10 December 2026 (debug build, synthetic data). Results are recorded as reported by the tester: "As expected" means the behaviour matched the Expected column. S08 and S12 were checked on the signed release build installed on the phone (the screenshot block was photographed with a second device). S07 (logcat), S10 (APK inspection) and S11 (backup) were not executed because the adb tooling was not set up; they are recorded as not executed rather than passed.
+Executed on a vivo V60 Pro (physical Android phone) on 10 December 2026 (debug build, synthetic data). Results are recorded as reported by the tester: "As expected" means the behaviour matched the Expected column. S08 and S12 were checked on the signed release build installed on the phone (the screenshot block was photographed with a second device; see `evidence/release-4/s08-s12-release-build.jpg`). S07 (logcat), S10 (APK inspection) and S11 (backup) were not executed because the adb tooling was not set up; they are recorded as not executed rather than passed.
 
 | ID | Threat (see threat-analysis.md) | Test | Expected | Actual | Status | Action |
 |---|---|---|---|---|---|---|
