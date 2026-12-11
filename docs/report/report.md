@@ -4,7 +4,7 @@
 
 Hospices hold some of the most sensitive information in healthcare: diagnoses, care plans and observations about people near the end of life, together with their families' contact details. This report describes a Secure Hospice Management Application built for a fictional hospice in Leeds. It is an Android application written in Kotlin with Jetpack Compose and Room, supporting patient registration, staff management, appointments, visits and electronic care records for five roles: Administrator, Doctor/Clinician, Nurse, Healthcare Assistant and Receptionist.
 
-The work was delivered as Release 0 (design and documentation) and Releases 1 to 4 (implementation). Each release was developed on a feature branch, merged to `main` and tagged `v0.0.0` to `v4.0.0` in GitHub ([repository link]). Only synthetic data was used throughout. Supporting evidence is organised by release in the repository: documents under `docs/`, screenshots and exported evidence under `screenshots/` and `evidence/`, and a recorded demonstration video submitted alongside this report.
+The work was delivered as Release 0 (design and documentation) and Releases 1 to 4 (implementation). Each release was developed on a feature branch, merged to `main` and tagged `v0.0.0` to `v4.0.0` in GitHub (https://github.com/LateefbGit/secure-hospice-app). Only synthetic data was used throughout. Supporting evidence is organised by release in the repository: documents under `docs/`, screenshots and exported evidence under `screenshots/` and `evidence/`, and a recorded demonstration video submitted alongside this report.
 
 ## 2. Requirements and security analysis
 
