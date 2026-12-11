@@ -1,6 +1,6 @@
 # Security Testing
 
-Executed on a vivo V60 Pro (physical Android phone) on 10 December 2026 (debug build, synthetic data). Results are recorded as reported by the tester: "As expected" means the behaviour matched the Expected column. S07 (logcat), S10 (APK inspection), S11 (backup) and S12 (release build accounts) are tool-based checks.
+Executed on a vivo V60 Pro (physical Android phone) on 10 December 2026 (debug build, synthetic data). Results are recorded as reported by the tester: "As expected" means the behaviour matched the Expected column. S08 and S12 were checked on the signed release build installed on the phone (the screenshot block was photographed with a second device). S07 (logcat), S10 (APK inspection) and S11 (backup) were not executed because the adb tooling was not set up; they are recorded as not executed rather than passed.
 
 | ID | Threat (see threat-analysis.md) | Test | Expected | Actual | Status | Action |
 |---|---|---|---|---|---|---|
@@ -10,11 +10,11 @@ Executed on a vivo V60 Pro (physical Android phone) on 10 December 2026 (debug b
 | S04 | T3/T4 | Receptionist tries clinical routes (no UI path; confirm no tile/button) | No access; `ACCESS_DENIED` audit if a call is attempted | As expected | Pass | None |
 | S05 | T3 | Nurse opens patient not on care team | Denied and audited (`CARE_RECORD_ACCESS` / `DENIED`) | As expected | Pass | None |
 | S06 | T2 | Pull the DB from an emulator (`adb exec-out run-as com.hospice.app cat databases/hospice.db`) and inspect with sqlite3 | Patient phone / next-of-kin and all clinical text start with `enc1:`; password hashes salted | As expected | Pass | None |
-| S07 | T6 | Use the app with `adb logcat` open | No patient data, passwords or tokens in logs | As expected | Pass | None |
+| S07 | T6 | Use the app with `adb logcat` open | No patient data, passwords or tokens in logs | Not executed | Not run | adb-based check not performed; verify before release |
 | S08 | T7 | Leave app idle; press Recents | Session expires after 10 min; thumbnail blank (FLAG_SECURE); screenshots blocked | As expected | Pass | None |
 | S09 | T8 | Perform actions; open audit log as admin | Entries present, no secrets / clinical text | As expected | Pass | None |
-| S10 | T9 | Install release APK; decompile with `apkanalyzer`/jadx | No hard-coded keys; code shrunk; signed | As expected | Pass | None |
-| S11 | - | Try backup: `adb backup` / cloud backup | No app data extracted | As expected | Pass | None |
+| S10 | T9 | Install release APK; decompile with `apkanalyzer`/jadx | No hard-coded keys; code shrunk; signed | Not executed | Not run | adb-based check not performed; verify before release |
+| S11 | - | Try backup: `adb backup` / cloud backup | No app data extracted | Not executed | Not run | adb-based check not performed; verify before release |
 | S12 | T11 | Check release build for demo accounts | Only bootstrap admin exists | As expected | Pass | None |
 
 ## White-box review checklist (code inspection)
