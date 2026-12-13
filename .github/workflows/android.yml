@@ -29,7 +29,7 @@ jobs:
         run: gradle testDebugUnitTest --stacktrace
 
       - name: Lint
-        run: gradle lintDebug --stacktrace
+        run: gradle lintDebug "-Dorg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8 -XX:-UseContainerSupport" --stacktrace
 
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
