@@ -25,11 +25,17 @@ jobs:
         with:
           gradle-version: "8.13"
 
+      # Java 17 can crash while detecting cgroups on the runner; turn that detection off.
+      - name: Work around JDK cgroup crash
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8 -XX:-UseContainerSupport" >> ~/.gradle/gradle.properties
+
       - name: Unit tests
         run: gradle testDebugUnitTest --stacktrace
 
       - name: Lint
-        run: gradle lintDebug "-Dorg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8 -XX:-UseContainerSupport" --stacktrace
+        run: gradle lintDebug --stacktrace
 
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
